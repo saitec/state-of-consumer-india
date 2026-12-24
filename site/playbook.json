@@ -1,0 +1,751 @@
+{
+ "title": "State of consumer apps in India 2026",
+ "note": "Every number is for all of India. Each place was picked to suit its story.",
+ "stops": [
+  {
+   "id": "india",
+   "place": "India",
+   "kind": "phones",
+   "tod": "dusk",
+   "main": 700,
+   "other": 40,
+   "per": 10,
+   "head": "700 million Android phones, and 40 million of everything else",
+   "text": "India goes online on Android. iPhones and everything else together make up about 5 in every 100 phones.",
+   "view": {
+    "lon": 81.6,
+    "lat": 20.2,
+    "az": -6,
+    "el": 43,
+    "dist": 520
+   },
+   "key": [
+    [
+     "#2fd08a",
+     "1 green phone",
+     "1 crore Android phones"
+    ],
+    [
+     "#fff3e2",
+     "1 white phone",
+     "1 crore of everything else"
+    ]
+   ]
+  },
+  {
+   "id": "jaipur",
+   "place": "Jaipur",
+   "names": [
+    "जयपुर",
+    "JAIPUR"
+   ],
+   "lon": 75.79,
+   "lat": 26.92,
+   "why": "Home of the world’s largest stone sundial",
+   "kind": "dial",
+   "tod": "gold",
+   "big": "5.8 hours",
+   "unit": "hours a day",
+   "total": 24,
+   "head": "The phone takes 5.8 hours of every day",
+   "text": "That is almost a quarter of the day. Social and messaging apps alone take 4 hours 9 minutes of it.",
+   "rows": [
+    {
+     "label": "Social and messaging",
+     "value": 4.15,
+     "text": "4 h 9 min"
+    },
+    {
+     "label": "Utilities",
+     "value": 0.817,
+     "text": "49 min"
+    },
+    {
+     "label": "Nine other categories",
+     "value": 0.383,
+     "text": "23 min"
+    },
+    {
+     "label": "Not broken out",
+     "value": 0.45,
+     "text": "27 min"
+    }
+   ],
+   "view": {
+    "az": 16,
+    "el": 21,
+    "dist": 35,
+    "y": 2.6
+   },
+   "key": [
+    [
+     "#e8dcc4",
+     "The full ring",
+     "24 hours"
+    ],
+    [
+     "@mix",
+     "The coloured part",
+     "Time on the phone"
+    ],
+    [
+     "#c62f2a",
+     "Red",
+     "Social and messaging apps"
+    ]
+   ]
+  },
+  {
+   "id": "gurugram",
+   "city": "tall",
+   "place": "Gurugram",
+   "names": [
+    "गुरुग्राम",
+    "GURUGRAM"
+   ],
+   "lon": 77.03,
+   "lat": 28.46,
+   "why": "Blinkit’s home town",
+   "kind": "crates",
+   "tod": "dawn",
+   "big": "4.3 million a day",
+   "unit": "million orders",
+   "per": 5,
+   "head": "Blinkit’s orders grew 79% in a year",
+   "text": "Blinkit took 399 million orders from July to September 2026. In the same months of 2025 it took 223 million.",
+   "rows": [
+    {
+     "label": "Apr–Jun 2025",
+     "value": 177.0
+    },
+    {
+     "label": "Jul–Sep 2025",
+     "value": 223.0
+    },
+    {
+     "label": "Oct–Dec 2025",
+     "value": 243.0
+    },
+    {
+     "label": "Jan–Mar 2026",
+     "value": 274.0
+    },
+    {
+     "label": "Apr–Jun 2026",
+     "value": 331.0
+    },
+    {
+     "label": "Jul–Sep 2026",
+     "value": 399.0
+    }
+   ],
+   "view": {
+    "az": -20,
+    "el": 10,
+    "dist": 39,
+    "y": 4.5
+   },
+   "pin": "{}M",
+   "key": [
+    [
+     "@one",
+     "1 crate",
+     "50 lakh orders"
+    ],
+    [
+     "@stack",
+     "1 stack",
+     "3 months"
+    ]
+   ]
+  },
+  {
+   "id": "varanasi",
+   "place": "Varanasi",
+   "names": [
+    "वाराणसी",
+    "VARANASI"
+   ],
+   "lon": 82.97,
+   "lat": 25.32,
+   "why": "Where the lamps go out on the river",
+   "kind": "crowd",
+   "water": true,
+   "tod": "night",
+   "big": "190 vs 171",
+   "unit": "million downloads",
+   "head": "Astrology has overtaken dating",
+   "text": "From January to November 2026, people downloaded astrology apps 190 million times and dating apps 171 million times.",
+   "groups": [
+    {
+     "label": "Astrology",
+     "count": 190,
+     "item": "lamp",
+     "text": "190 million"
+    },
+    {
+     "label": "Dating",
+     "count": 171,
+     "item": "rose",
+     "text": "171 million"
+    }
+   ],
+   "view": {
+    "az": 9,
+    "el": 14,
+    "dist": 34,
+    "y": 2.6
+   },
+   "key": [
+    [
+     "#ffb347",
+     "1 lamp",
+     "10 lakh astrology downloads"
+    ],
+    [
+     "#d8344a",
+     "1 rose",
+     "10 lakh dating downloads"
+    ]
+   ]
+  },
+  {
+   "id": "ahmedabad",
+   "place": "Ahmedabad",
+   "names": [
+    "અમદાવાદ",
+    "अहमदाबाद",
+    "AHMEDABAD"
+   ],
+   "lon": 72.58,
+   "lat": 23.02,
+   "why": "Stepwell country",
+   "kind": "steps",
+   "tod": "gold",
+   "big": "₹64,656 crore",
+   "unit": "₹ thousand crore",
+   "head": "App loans have tripled in four years",
+   "text": "Personal loans from app-first lenders reached ₹64,656 crore in April to June 2026, up from about ₹20,000 crore in the same months of 2022. The average loan is only ₹18,802.",
+   "rows": [
+    {
+     "label": "Apr–Jun 2022",
+     "value": 20.0
+    },
+    {
+     "label": "Jul–Sep 2022",
+     "value": 22.0
+    },
+    {
+     "label": "Oct–Dec 2022",
+     "value": 24.0
+    },
+    {
+     "label": "Jan–Mar 2023",
+     "value": 25.0
+    },
+    {
+     "label": "Apr–Jun 2023",
+     "value": 27.0
+    },
+    {
+     "label": "Jul–Sep 2023",
+     "value": 33.0
+    },
+    {
+     "label": "Oct–Dec 2023",
+     "value": 35.0
+    },
+    {
+     "label": "Jan–Mar 2024",
+     "value": 34.0
+    },
+    {
+     "label": "Apr–Jun 2024",
+     "value": 36.0
+    },
+    {
+     "label": "Jul–Sep 2024",
+     "value": 41.0
+    },
+    {
+     "label": "Oct–Dec 2024",
+     "value": 37.0
+    },
+    {
+     "label": "Jan–Mar 2025",
+     "value": 40.0
+    },
+    {
+     "label": "Apr–Jun 2025",
+     "value": 43.0
+    },
+    {
+     "label": "Jul–Sep 2025",
+     "value": 53.0
+    },
+    {
+     "label": "Oct–Dec 2025",
+     "value": 56.0
+    },
+    {
+     "label": "Jan–Mar 2026",
+     "value": 62.0
+    },
+    {
+     "label": "Apr–Jun 2026",
+     "value": 65.0
+    }
+   ],
+   "view": {
+    "az": -28,
+    "el": 10,
+    "dist": 38,
+    "y": 4.2
+   },
+   "pin": "₹{},000 cr",
+   "key": [
+    [
+     "#d08a4e",
+     "1 step",
+     "3 months"
+    ],
+    [
+     "#f0c08a",
+     "Height of the step",
+     "Money lent in those months"
+    ]
+   ]
+  },
+  {
+   "id": "mumbai",
+   "city": "tall",
+   "place": "Mumbai",
+   "names": [
+    "मुंबई",
+    "MUMBAI"
+   ],
+   "lon": 72.95,
+   "lat": 19.05,
+   "why": "Where UPI is run from",
+   "kind": "coins",
+   "tod": "day",
+   "big": "824 million a day",
+   "unit": "billion payments",
+   "per": 0.25,
+   "head": "UPI now handles 824 million payments a day",
+   "text": "India made 24.7 billion UPI payments in November 2026. October had more in total, but November had more per day than any month before it.",
+   "rows": [
+    {
+     "label": "Nov 2025",
+     "value": 20.5
+    },
+    {
+     "label": "Dec 2025",
+     "value": 21.6
+    },
+    {
+     "label": "Jan 2026",
+     "value": 21.7
+    },
+    {
+     "label": "Feb 2026",
+     "value": 20.4
+    },
+    {
+     "label": "Mar 2026",
+     "value": 22.6
+    },
+    {
+     "label": "Apr 2026",
+     "value": 22.4
+    },
+    {
+     "label": "May 2026",
+     "value": 23.2
+    },
+    {
+     "label": "Jun 2026",
+     "value": 22.7
+    },
+    {
+     "label": "Jul 2026",
+     "value": 23.7
+    },
+    {
+     "label": "Aug 2026",
+     "value": 24.5
+    },
+    {
+     "label": "Sep 2026",
+     "value": 24.1
+    },
+    {
+     "label": "Oct 2026",
+     "value": 25.5
+    },
+    {
+     "label": "Nov 2026",
+     "value": 24.7
+    }
+   ],
+   "view": {
+    "az": -30,
+    "el": 10,
+    "dist": 40.5,
+    "y": 4.9
+   },
+   "pin": "{} billion",
+   "key": [
+    [
+     "#f0a51c",
+     "1 coin",
+     "25 crore payments"
+    ],
+    [
+     "@stack",
+     "1 stack",
+     "1 month"
+    ]
+   ]
+  },
+  {
+   "id": "nagpur",
+   "place": "Nagpur",
+   "names": [
+    "नागपूर",
+    "नागपुर",
+    "NAGPUR"
+   ],
+   "lon": 79.09,
+   "lat": 21.15,
+   "why": "The zero mile, in the middle of the country",
+   "kind": "train",
+   "tod": "day",
+   "big": "89 of 100",
+   "percent": 89,
+   "head": "89% of reserved train tickets are booked online",
+   "text": "Only 11 in every 100 are still bought at the counter. In 2013-14, just 49 in 100 were booked online.",
+   "rows": [
+    {
+     "label": "Booked online",
+     "value": 89
+    },
+    {
+     "label": "At the counter",
+     "value": 11
+    }
+   ],
+   "view": {
+    "az": 18,
+    "el": 22,
+    "dist": 34,
+    "y": 1.6
+   },
+   "key": [
+    [
+     "#efe6d6",
+     "1 cream coach",
+     "1 in 100 tickets, booked online"
+    ],
+    [
+     "#c62f2a",
+     "1 red coach",
+     "1 in 100, bought at the counter"
+    ]
+   ]
+  },
+  {
+   "id": "hyderabad",
+   "city": "tall",
+   "place": "Hyderabad",
+   "names": [
+    "హైదరాబాద్",
+    "हैदराबाद",
+    "HYDERABAD"
+   ],
+   "lon": 78.48,
+   "lat": 17.39,
+   "why": "The city with the giant film lot",
+   "kind": "crowd",
+   "tod": "night",
+   "big": "69 vs 39",
+   "unit": "apps on the charts",
+   "head": "Micro dramas now outnumber OTT apps",
+   "text": "69 micro-drama apps are on the charts, against 39 OTT apps. But OTT still has far more people paying: 133 million against 17 million.",
+   "groups": [
+    {
+     "label": "Micro drama",
+     "count": 69,
+     "item": "phone",
+     "text": "69 apps"
+    },
+    {
+     "label": "OTT",
+     "count": 39,
+     "item": "screen",
+     "text": "39 apps"
+    }
+   ],
+   "view": {
+    "az": 10,
+    "el": 14,
+    "dist": 35,
+    "y": 3.4
+   },
+   "key": [
+    [
+     "@tall",
+     "1 upright phone",
+     "1 micro-drama app"
+    ],
+    [
+     "@wide",
+     "1 wide screen",
+     "1 OTT app"
+    ]
+   ]
+  },
+  {
+   "id": "chennai",
+   "city": "tall",
+   "place": "Chennai",
+   "names": [
+    "சென்னை",
+    "चेन्नई",
+    "CHENNAI"
+   ],
+   "lon": 80.14,
+   "lat": 13.08,
+   "why": "India’s chess capital",
+   "kind": "crowd",
+   "layout": "board",
+   "tod": "dawn",
+   "big": "13 of 186",
+   "unit": "charted games",
+   "head": "Indians play a lot of games but make very few",
+   "text": "186 games are on the charts. Only 13 come from companies registered in India. Pakistan has 19.",
+   "groups": [
+    {
+     "label": "Indian",
+     "count": 13,
+     "color": "#f0a51c",
+     "text": "13 games"
+    },
+    {
+     "label": "Pakistani",
+     "count": 19,
+     "color": "#1f7a4d",
+     "text": "19 games"
+    },
+    {
+     "label": "Everyone else",
+     "count": 154,
+     "color": "#efe6d6",
+     "text": "154 games"
+    }
+   ],
+   "view": {
+    "az": 16,
+    "el": 23,
+    "dist": 33,
+    "y": 2.2
+   },
+   "key": [
+    [
+     "#f0a51c",
+     "1 gold pawn",
+     "1 Indian game"
+    ],
+    [
+     "#1f9a5d",
+     "1 green pawn",
+     "1 Pakistani game"
+    ],
+    [
+     "#efe6d6",
+     "1 white pawn",
+     "1 game from anywhere else"
+    ]
+   ]
+  },
+  {
+   "id": "kochi",
+   "place": "Kochi",
+   "names": [
+    "കൊച്ചി",
+    "कोच्चि",
+    "KOCHI"
+   ],
+   "lon": 76.42,
+   "lat": 9.98,
+   "why": "Home of India’s big art biennale",
+   "kind": "crowd",
+   "tod": "day",
+   "big": "122 vs 31",
+   "unit": "AI apps on the charts",
+   "head": "Most AI apps on the charts make pictures",
+   "text": "122 AI apps on the charts make photos or videos. Only 31 are assistants. The makers win almost four to one.",
+   "groups": [
+    {
+     "label": "Photo and video makers",
+     "count": 122,
+     "item": "photo",
+     "text": "122 apps"
+    },
+    {
+     "label": "Assistants",
+     "count": 31,
+     "item": "bubble",
+     "color": "#2f9bd8",
+     "text": "31 apps"
+    }
+   ],
+   "view": {
+    "az": 8,
+    "el": 18,
+    "dist": 36,
+    "y": 2.4
+   },
+   "key": [
+    [
+     "@wide",
+     "1 easel",
+     "1 photo or video maker"
+    ],
+    [
+     "#2f9bd8",
+     "1 blue bubble",
+     "1 assistant"
+    ]
+   ]
+  },
+  {
+   "id": "bengaluru",
+   "city": "tall",
+   "place": "Bengaluru",
+   "names": [
+    "ಬೆಂಗಳೂರು",
+    "बेंगलूरु",
+    "BENGALURU"
+   ],
+   "lon": 77.59,
+   "lat": 12.97,
+   "why": "Startup city",
+   "kind": "towers",
+   "tod": "dusk",
+   "big": "₹386 crore",
+   "unit": "₹ crore, year to March 2026",
+   "head": "Good-morning messages built a ₹386 crore company",
+   "text": "Primetrace makes Crafto, the good-morning message app. Its revenue went from ₹123 crore to ₹386 crore in a year.",
+   "rows": [
+    {
+     "label": "Astrotalk",
+     "value": 1823,
+     "prev": 1176
+    },
+    {
+     "label": "Kuku",
+     "value": 1484,
+     "prev": 242
+    },
+    {
+     "label": "ShareChat",
+     "value": 1016,
+     "prev": 723
+    },
+    {
+     "label": "Primetrace",
+     "value": 386,
+     "prev": 123
+    },
+    {
+     "label": "FRND",
+     "value": 367,
+     "prev": 195
+    },
+    {
+     "label": "Pratilipi",
+     "value": 186,
+     "prev": 82
+    },
+    {
+     "label": "AppsForBharat",
+     "value": 129,
+     "prev": 70
+    },
+    {
+     "label": "InstaAstro",
+     "value": 111,
+     "prev": 52
+    }
+   ],
+   "view": {
+    "az": -22,
+    "el": 10,
+    "dist": 41,
+    "y": 5.1
+   },
+   "pin": "{} cr",
+   "key": [
+    [
+     "#b79a6c",
+     "Stone",
+     "Revenue up to March 2025"
+    ],
+    [
+     "@mix",
+     "Coloured glass",
+     "What the next year added"
+    ],
+    [
+     "#e08a3a",
+     "A crane on top",
+     "Revenue at least tripled"
+    ]
+   ]
+  },
+  {
+   "id": "tonight",
+   "place": "India at night",
+   "kind": "none",
+   "tod": "night",
+   "hold": true,
+   "head": "What to remember",
+   "text": "Tap any number to fly back to it.",
+   "recap": [
+    [
+     "5.8 hours",
+     "a day goes to the phone",
+     "jaipur"
+    ],
+    [
+     "79%",
+     "more Blinkit orders in a year",
+     "gurugram"
+    ],
+    [
+     "₹64,656 crore",
+     "in app loans in three months",
+     "ahmedabad"
+    ],
+    [
+     "824 million",
+     "UPI payments every day",
+     "mumbai"
+    ],
+    [
+     "89 in 100",
+     "train tickets booked online",
+     "nagpur"
+    ]
+   ],
+   "view": {
+    "lon": 81.6,
+    "lat": 19.2,
+    "az": 10,
+    "el": 38,
+    "dist": 440
+   }
+  }
+ ]
+}
