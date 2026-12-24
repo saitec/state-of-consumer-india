@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-IN"><head><meta charset="utf-8"><meta name="description" content="Fly over India in 3D and read the state of consumer apps in 2026. The light and weather are the real ones, right now."><meta property="og:title" content="State of consumer apps in India 2026"><meta property="og:description" content="Fly over India in 3D. The light and the weather are the real ones, right now."><meta property="og:type" content="website"><meta property="og:image" content="cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<html lang="en-IN"><head><meta charset="utf-8"><meta name="description" content="Fly over India in 3D and read the state of consumer apps in 2026. The light and weather are the real ones, right now."><meta property="og:title" content="State of consumer apps in India 2026"><meta property="og:description" content="Fly over India in 3D. The light and the weather are the real ones, right now."><meta property="og:type" content="website"><meta property="og:image" content="https://saitec.github.io/state-of-consumer-india/cover.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>State of consumer apps in India 2026</title>
 <meta name="claude:search" content="A 3D map of India where a report becomes real objects standing in the landscape: coin stacks in Mumbai, lamps on the river at Varanasi, a train at Nagpur. Fly from place to place, turn the view and hover for exact numbers. The light and weather follow the real sun and the forecast over each city. Also called an interactive India data map or 3D infographic.">
@@ -47,4 +47,10 @@ footer{display:flex;align-items:center;gap:18px;padding:0 0 12px}
 <footer><nav id="line" aria-label="Places"></nav><div class="steps"><button id="prev" type="button" aria-label="Previous place"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M13.5 4.5 7 11l6.5 6.5"/></svg></button><span id="count"></span><button id="next" type="button" aria-label="Next place"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M8.5 4.5 15 11l-6.5 6.5"/></svg></button></div></footer></div>
 <div id="tip" hidden><b></b><span></span></div>
 <div id="load"><div id="lt"><h1 id="tt">State of Consumer Apps in India</h1><p><b id="big"></b> <span id="wxl"></span></p><p id="pct" role="status">Building the map</p></div></div>
-<script type="module" src="main.js"></script></body></html>
+<script>
+// a dropped connection while loading: try again by itself, then say so
+{ let gone = false; const again = () => { if (gone || window.__map?.S) return; gone = true; let n = 0; try { n = +sessionStorage.getItem('map-again') || 0; sessionStorage.setItem('map-again', n + 1); } catch { n = 9; } const t = document.querySelector('#pct');
+  if (n < 4) { t.textContent = 'The connection dropped. Trying again'; setTimeout(() => location.reload(), 1200 + n * 1500); } else { t.textContent = 'The connection keeps dropping. Check it, then reload this page.'; try { sessionStorage.removeItem('map-again'); } catch {} } };
+  window.mapAgain = again; addEventListener('unhandledrejection', e => { if (/fetch|network|load|decode/i.test(e.reason?.message || '')) again(); }); }
+</script>
+<script type="module" src="main.js" onerror="mapAgain()"></script></body></html>

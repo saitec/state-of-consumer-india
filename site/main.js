@@ -21,7 +21,7 @@ const mixHour = (a, b, t) => { const o = {}; for (const k in b) o[k] = b[k]?.isC
 
 // if the graphics chip drops the page, open it again once; after that, say so
 gl.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); let n = 0; try { n = +sessionStorage.getItem('map-lost') || 0; sessionStorage.setItem('map-lost', n + 1); } catch { n = 9; } if (n < 1) { location.reload(); return; } $('#load').hidden = false; $('#load').className = 'flat'; $('#load canvas')?.remove(); $('#pct').textContent = 'The graphics chip is too busy to draw the map. Close other heavy apps, then reload.'; });
-setTimeout(() => { try { sessionStorage.removeItem('map-lost'); } catch {} }, 60000);
+setTimeout(() => { try { sessionStorage.removeItem('map-lost'); sessionStorage.removeItem('map-again'); } catch {} }, 60000);
 
 // ---------- the opening: its own thread, its own shader, the same camera as the map behind it
 let first = null, pctAt = 0; const step = n => { pctAt = n; $('#pct').textContent = n < 100 ? `Building the map, ${Math.round(n)}%` : 'Ready'; first?.postMessage({ to: n / 100 }); };
@@ -218,5 +218,5 @@ $('#tod').oninput = e => { SKY.min = +e.target.value; chip(); }; $('#back').oncl
 const sheet = on => { $('#sky').hidden = !on; $('#now').setAttribute('aria-expanded', on); if (on) chip(); }; $('#now').onclick = () => sheet($('#sky').hidden); addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sky').hidden) { sheet(false); $('#now').focus(); } }); el.addEventListener('pointerdown', () => sheet(false)); setInterval(chip, 20000);
 
 window.__map = { lost: () => gl.getContext().isContextLost(), get pos() { return pos; }, get tp() { return tp; }, put(x) { leg = null; pos = tp = x; rest = Math.round(x); vp = 0; held = true; }, let() { held = false; }, set intro(x) { intro = x; ready = true; }, get cap() { return capNow; }, SKY, chip, get seen() { return seen; }, get hour() { return hour; }, cam, sharp(r) { locked = true; ratio = r; size(); }, post, jump, frame, get S() { return S; }, info: () => gl.info.render, mem: () => gl.info.memory, want };
-boot(await (await fetch('playbook.json')).json()).catch(e => { console.error(e); $('#pct').textContent = 'The map could not load. Reload the page to try again.'; });
+fetch('playbook.json').then(r => r.json()).then(boot).catch(e => { console.error(e); if (window.mapAgain && !S && (!e?.message || /fetch|network|load|decode|JSON/i.test(e.message))) { mapAgain(); return; } $('#pct').textContent = 'The map could not load. Reload the page to try again.'; });
 requestAnimationFrame(loop);
