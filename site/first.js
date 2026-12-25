@@ -9,7 +9,7 @@ float wave(vec2 x){return length(x-vec2(-15.,45.))/255.+(n2(x*.0035)-.5)*.34;}
 void main(){vec2 v=gl_FragCoord.xy/R,c=v*2.-1.;vec4 e=iP*vec4(c,1.,1.);vec3 rd=normalize((cW*vec4(normalize(e.xyz/e.w),0.)).xyz),ro=(cW*vec4(0,0,0,1)).xyz;float Q=q*q;ro+=rd*Q*150.;
 vec3 col=mix(hor,top,pow(clamp(rd.y,0.,1.),.5));float P=p*1.3-.02,tg=-ro.y/min(rd.y,-1e-4);
 if(rd.y<0.){vec3 g=ro+rd*tg;vec2 u=g.xz/400.+.5;vec2 uc=clamp(u,0.,1.);vec3 m=texture(M,uc).rgb;float inb=step(max(abs(u.x-.5),abs(u.y-.5)),.5),h=ht(uc)*inb-(1.-inb)*2.,sd=(m.r*255.-128.)*.0326,E=2.5/768.;
-float land=smoothstep(-.04,.08,h)*inb,w=wave(g.xz),rv=smoothstep(w-.02,w+.05,P),fr=exp(-pow((P-w)/.022,2.))*step(p,.999);
+float land=smoothstep(-.04,.08,h)*inb,w=wave(g.xz),rv=smoothstep(w-.02,w+.05,P),fr=exp(-pow((P-w)/.022,2.))*(1.-smoothstep(.90,.999,p));
 vec3 nn=normalize(vec3(ht(uc-vec2(E,0))-ht(uc+vec2(E,0)),1.1,ht(uc-vec2(0,E))-ht(uc+vec2(0,E))));float df=max(dot(nn,sun),0.);
 // not built yet: a drawing in light, only heights and coast
 float hw=max(fwidth(h*2.6),.02),ln=smoothstep(hw*1.5,0.,abs(fract(h*2.6)-.5))*land;float sw=smoothstep(.05,0.,abs(fract(sd*.9+h*2.+tm*.12)-.5)-.0)*(1.-land)*.25;
@@ -19,12 +19,12 @@ vec3 dl=mix(vec3(.13,.17,.07),vec3(.34,.27,.17),smoothstep(.2,2.6,h+n2(g.xz*.01)
 vec3 sea=mix(vec3(.004,.02,.034),vec3(.01,.06,.075),smoothstep(-1.2,0.,h));vec3 real=mix(sea,dl,land)*(sunC*df*.9+mix(hor,top,.5)*.75);vec3 rf=reflect(rd,normalize(vec3((n2(g.xz*.02+tm*.004)-.5)*.16,1.,(n2(g.xz*.021-tm*.003+.4)-.5)*.16)));real+=(1.-land)*sunC*pow(max(dot(rf,sun),0.),90.)*.8;
 float cl=m.g*m.g*3.2+smoothstep(.35,.9,m.g)*2.;real+=vec3(1.,.62,.28)*cl*night*(1.+.25*sin(tm*3.+g.x*3.))*smoothstep(-.1,.2,sd);
 float bd=exp(-abs(sd)*mix(9.,4.5,fr))*step(-3.9,sd);real+=vec3(1.,.58,.24)*bd*(.25+1.1*night);
-col=mix(ink,real,rv)+vec3(1.,.5,.16)*fr*(land*.55+bd*3.+ln*2.+.05)*(1.+pulse);float sp=n2(mat2(.8,.6,-.6,.8)*g.xz*.031+vec2(tm*.02,-tm*.05))*.6+n2(g.xz*.023-vec2(tm*.03,0.))*.4;col+=vec3(1.,.62,.3)*smoothstep(.66,.8,sp)*exp(-pow((P-w-.03)/.05,2.))*2.*step(p,.999);
+col=mix(ink,real,rv)+vec3(1.,.5,.16)*fr*(land*.55+bd*3.+ln*2.+.05)*(1.+pulse);float sp=n2(mat2(.8,.6,-.6,.8)*g.xz*.031+vec2(tm*.02,-tm*.05))*.6+n2(g.xz*.023-vec2(tm*.03,0.))*.4;col+=vec3(1.,.62,.3)*smoothstep(.66,.8,sp)*exp(-pow((P-w-.03)/.05,2.))*2.*(1.-smoothstep(.90,.999,p));
 col=mix(col,hor*.5,smoothstep(-.10,.06,max(abs(u.x-.5),abs(u.y-.5))-.46)*.96);}
 // cloud deck, thick where nothing is built yet
 float a0=(19.-ro.y)/min(rd.y,-1e-4),a1=(7.-ro.y)/min(rd.y,-1e-4);if(rd.y<0.&&a1>0.){a0=max(a0,0.);float T=1.;vec3 S=vec3(0.);const int K=26;float j=ign(gl_FragCoord.xy+floor(tm*30.)*5.588),dt=(a1-a0)/float(K);
 for(int i=0;i<K;i++){vec3 x=ro+rd*(a0+(float(i)+j)*dt);float w=wave(x.xz),op=smoothstep(w-.10,w+.16,P),y=(x.y-7.)/12.,f=n3(vec3(x.xz*.0021+vec2(tm*.0016,tm*.0006),0.));float cv=mix(.78,mix(.12,.62,cov),op);cv=mix(cv,1.25,smoothstep(.1,.75,q));float d=smoothstep(0.,.10,f+.12-(1.-cv*.72)-y*y*.34-max(.12-y,0.)*1.2)*3.4;if(d<.003)continue;
-float f2=n3(vec3((x.xz+sun.xz*9.)*.0021+vec2(tm*.0016,tm*.0006),0.)),lt=clamp(.55+(f-f2)*4.5,0.,1.);float bo=exp(-pow((P-w)/.09,2.))*(1.-y)*step(p,.999);
+float f2=n3(vec3((x.xz+sun.xz*9.)*.0021+vec2(tm*.0016,tm*.0006),0.)),lt=clamp(.55+(f-f2)*4.5,0.,1.);float bo=exp(-pow((P-w)/.09,2.))*(1.-y)*(1.-smoothstep(.90,.999,p));
 vec3 L=mix(hor,top,.35)*(.45+.5*y)+sunC*lt*lt*.5*(.4+.6*y)+vec3(1.,.42,.12)*bo*.9;L+=vec3(.6,.72,1.)*storm*pulse*smoothstep(.55,.8,n2(x.xz*.004+.3))*2.5;float k=exp(-d*dt*.16);S+=T*L*(1.-k);T*=k;if(T<.02)break;}col=col*T+S;}
 float VT=1.;if(tt>0.){vec2 a=vec2(ts.x,ts.x*ts.y*R.x/R.y),tu=(v-vec2(.5,.60))/a+.5;float ex=smoothstep(0.,.55,q);vec2 nz=vec2(n2(v*vec2(R.x/R.y,1.)*.8+tm*.01),n2(v*vec2(R.x/R.y,1.)*.8+.5-tm*.012))-.5;tu+=nz*(ex*.16+.10*exp(-tt*1.1))*vec2(.5,1.);tu.y+=ex*.10;vec2 t2=vec2(tu.x,1.-tu.y);
 float bx=step(0.,t2.x)*step(t2.x,1.)*step(0.,t2.y)*step(t2.y,1.),gr=n2(v*vec2(R.x/R.y,1.)*1.7+3.),fr=tt*.62-t2.x*.95-gr*.5+.12;float on=smoothstep(0.,.10,fr)*(1.-smoothstep(gr-.12,gr+.12,ex*1.35-.1)),hot=exp(-pow(max(fr,0.)*2.1,2.))*step(0.,fr);

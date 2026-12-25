@@ -4,13 +4,14 @@ import { KINDS, letters, board, podium, fmt } from './kinds.js';
 import { Post, MAXP } from './post.js';
 import { G, makeAir } from './surface.js';
 import { kit, floor, sign, skyline } from './props.js';
+import { Sparks } from './spark.js';
 import { sky as SKY, now as skyNow, clock, hourFor, weather, wordFor, loadWeather, paintWeather, wxTex } from './sky.js';
 const $ = s => document.querySelector(s), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, ss = t => t * t * t * (t * (6 * t - 15) + 10);
 const phone = matchMedia('(max-width:760px)').matches, hi = !phone && !matchMedia('(pointer:coarse)').matches, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 // a busy graphics chip can refuse at first, so ask a few times before giving up
 let gl; for (let n = 0; !gl; n++) { try { gl = new T.WebGLRenderer({ canvas: $('#view'), antialias: false, powerPreference: 'high-performance' }); } catch { if (n < 4 && window.WebGL2RenderingContext) { $('#pct').textContent = 'Waiting for the graphics chip'; await new Promise(r => setTimeout(r, 1200)); continue; } $('#big').textContent = 'No 3D here'; $('#pct').textContent = 'This browser could not start 3D graphics. Either the computer is very busy, or 3D is switched off. Close other heavy apps, quit the browser fully, and open this page again.'; throw new Error('no webgl'); } }
 gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap; gl.toneMapping = T.NoToneMapping;
-const post = new Post(gl, G.tNo.value, hi), air = makeAir(post, hi), cam = new T.PerspectiveCamera(30, 1, 1, 2600); let ratio = Math.min(devicePixelRatio || 1, hi ? 1.5 : 1.25);
+const post = new Post(gl, G.tNo.value, hi), air = makeAir(post, hi), fx = new Sparks(gl, post, G.tNo.value, hi), cam = new T.PerspectiveCamera(30, 1, 1, 2600); let ratio = Math.min(devicePixelRatio || 1, hi ? 1.5 : 1.25);
 let band = 240, bandTo = 240; function size() { const w = innerWidth, h = innerHeight; gl.setPixelRatio(ratio); gl.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 44 : 30; const narrow = w <= 760; cam.setViewOffset(w, h, 0, band * .5, w, h); post.size(gl.domElement.width, gl.domElement.height); }
 addEventListener('resize', size); band = bandTo = $('#read').offsetHeight; size(); new ResizeObserver(() => { bandTo = $('#read').offsetHeight; }).observe($('#read'));
 
@@ -60,7 +61,7 @@ async function boot(pb, go) {
     s.b = make(s, { cities: india, toWorld, at: w.at }); s.root = new T.Group(); s.root.add(s.b.group);
     if (s.pad) {
       s.root.position.set(s.x, s.y + .1, s.z); s.root.rotation.y = (s.view.az || 0) * Math.PI / 180; s.root.add(podium(!!s.water)); if (!s.water) s.root.add(floor(.2, 16.6, 7 + stops.indexOf(s) * 31, s.floor)); const K = kit(s, hi); s.root.add(K.group, skyline(s, stops.indexOf(s) + 1, hi)); s.lights = K.lights;
-      if (s.big) { const t = letters(font, s.big, 1.35, 11.6, s.tod === 'night' ? '#ffe9c4' : '#fff6e2'); t.position.set(.4, /[gjpqy,]/.test(s.big) ? .72 : .42, 8.75); const plinth = new T.Mesh(new T.BoxGeometry(t.userData.w + .9, .42, .7), new T.MeshStandardMaterial({ color: '#1c1e20', roughness: .5, metalness: .6 })); plinth.position.set(.4, .21, 8.63); plinth.castShadow = plinth.receiveShadow = true; s.root.add(t, plinth); s.lights.push([t.position.x, 1.7, 10.4, '#ffe2b4', .3]); }
+      if (s.big) { const t = letters(font, s.big, 1.35, 11.6, s.tod === 'night' ? '#ffe9c4' : '#fff6e2'); t.position.set(.4, /[gjpqy,]/.test(s.big) ? .72 : .42, 8.75); const plinth = new T.Mesh(new T.BoxGeometry(t.userData.w + .9, .42, .7), new T.MeshStandardMaterial({ color: '#1c1e20', roughness: .5, metalness: .6 })); plinth.position.set(.4, .21, 8.63); plinth.castShadow = plinth.receiveShadow = true; s.root.add(t, plinth); s.word = t; if (!calm) t.material.forEach(m => fx.melt(m)); s.lights.push([t.position.x, 1.7, 10.4, '#ffe2b4', .3]); }
       if (s.names) { const b = board(s.names, s.tod === 'night' || s.tod === 'dusk'); b.scale.setScalar(.74); b.position.set(8.8, 0, 6.6); b.rotation.y = -.34; s.root.add(b); }
     }
     s.signs = s.b.pins.map(p => { const g = sign(s.pin ? s.pin.replace('{}', p.v) : p.v, p.t, s.hue ?? (s.tod === 'day' ? '#fff1d8' : '#ffdca6')); g.visible = false; g.userData.lift = 0; s.root.add(g); return g; });
@@ -166,14 +167,41 @@ function tip() { const t = $('#tip'), s = S.stops[cur]; if (!mouse || still <= 0
 // ---------- things arriving
 const m4 = new T.Matrix4(), v3 = new T.Vector3(), q4 = new T.Quaternion(), s3 = new T.Vector3(), out = t => 1 - (1 - t) ** 3, land = t => t < .72 ? (t / .72) ** 2 : 1 - .055 * Math.sin((t - .72) / .28 * Math.PI);
 function arrive(s, p) {
+  const was = s.was ?? p; s.was = p; if (p > was && !s.b.world && !calm) landed(s, was, p);
   for (const a of s.b.parts) {
     if (a.still || a.custom) continue;
     if (a.grow) { const i = a.row[0], n = s.b.parts.length, k = out(clamp((p * 1.5 - i / n * .5))); a.grow.scale.y = Math.max(.001, k); a.grow.visible = k > .001; continue; }
     const n = a.home.length; for (let i = 0; i < n; i++) { a.home[i].decompose(v3, q4, s3); if (a.sink) { const d = (v3.x * .5 + v3.z + 260) / 520, k = out(clamp(p * 1.7 - d * .7)); v3.y -= (1 - k) * a.sink; if (k <= 0) s3.setScalar(0); } else { const d = a.late ? .82 : i / n * .72, t = clamp((p - d) / .2); if (t <= 0) s3.setScalar(0); else if (a.late) s3.multiplyScalar(out(t)); else v3.y += (1 - land(t)) * 7; } a.mesh.setMatrixAt(i, m4.compose(v3, q4, s3)); } a.mesh.instanceMatrix.needsUpdate = true;
   }
 }
+// ---------- what a landing does: gold rings off a coin, dust jumps off a crate, a lamp throws embers
+const LAND = { coins: ['spark', '#ffb43a', 9, 3.4, .75], crates: ['smoke', '#c9a57e', 5, 1.5, 1.5], crowd: ['spark', '#ff9a45', 5, 1.7, .9], train: ['spark', '#ffd9a0', 6, 2.6, .6] }, lp = new T.Vector3();
+function landed(s, a, b) {
+  const L = LAND[s.kind]; for (const q of s.b.parts) { if (q.still || q.custom || q.late) continue;
+    if (q.grow) { const n = s.b.parts.length, e = q.row[0] / n * .5, done = (e + .93) / 1.5; if (a < done && b >= done) { q.grow.getWorldPosition(lp); const big = s.kind === 'dial' ? 3 : 1; fx.burst('smoke', 12 * big, lp, { color: '#d9b48a', size: 1.5, life: 2.2, spread: 2.6, radius: 1.1 * big, flat: .1, vel: [0, .4, 0] }); if (s.kind === 'towers') { lp.y += 2.5; fx.burst('spark', 34, lp, { color: '#ffd27a', life: 1.2, spread: 4.5, radius: .7, vel: [0, 5, 0] }); } } continue; }
+    if (!L) continue; const n = q.home.length, hits = []; for (let i = 0; i < n; i++) { const e = i / n * .72 + .144; if (a < e && b >= e) hits.push(i); } const k = Math.min(5, hits.length); for (let j = 0; j < k; j++) { const i = hits[Math.floor((j + Math.random()) * hits.length / k)]; lp.setFromMatrixPosition(q.home[i]).applyMatrix4(s.root.matrixWorld); fx.burst(L[0], L[2] * Math.min(3, Math.sqrt(hits.length / k)), lp, { color: L[1], life: L[4], spread: L[3], radius: .45, flat: .2, vel: [0, L[0] === 'smoke' ? .5 : 1.6, 0], size: L[0] === 'smoke' ? .75 : 1 }); } }
+}
+// ---------- things that smoke, drip, float and light the way
+const HUE = ['#ffd27a', '#ff8a4a', '#7fe0b0', '#ffb43a', '#ff6a5a', '#ffc24a', '#e8dcc4', '#8fb8ff', '#8fe08a', '#7fc8ff', '#ff8ac0'], gp = new T.Vector3(), gq = new T.Vector3(), gv = new T.Vector3(), due = {}; let guideOn = false, guideAt = 0, burstAt = 0;
+const each = (k, rate, dt, f) => { due[k] = Math.min(3, (due[k] ?? 0) + rate * dt); while (due[k] >= 1) { due[k]--; f(); } };
+function alive(dt, sa, sb, f, d, v, wide, moving) {
+  const n = near1, pad = n.pad && wide < .35;
+  if (pad) { const w = (x, y, z) => gp.set(x, y, z).applyMatrix4(n.root.matrixWorld);
+    if (n.water) { each('petal', 58 * n.p, dt, () => { const a = Math.random() * 6.28, r = 10 * Math.sqrt(Math.random()); fx.burst('petal', 1, w(Math.cos(a) * r, 5 + Math.random() * 5, Math.sin(a) * r), { color: ['#ff9a1f', '#ffb52e', '#f2741a', '#e23a5a', '#ffd04a'][Math.random() * 5 | 0], life: 17, spread: .8, radius: .4, size: 1.1 }); });
+      for (const [i, x, z] of [[0, 6.6, -9.0], [1, -7.4, -8.4], [2, .6, -11.0]]) each('ghat' + i, 9, dt, () => fx.burst('smoke', 1, w(x, 2.4, z), { color: '#d8c6b0', size: 1.5, life: 5, spread: .22, radius: .15, vel: [0, 1.0, 0] })); }
+    else { if (n.steam) { each('pot', 20, dt, () => fx.burst('smoke', 1, w(...n.steam), { color: '#f2ece2', size: .62, life: 2.6, spread: .2, radius: .09, vel: [0, 1.1, 0] })); each('coal', 5, dt, () => fx.burst('spark', 1, w(n.steam[0], 1.25, n.steam[2]), { color: '#ff7a2a', life: 1.5, spread: .7, radius: .16, vel: [0, 2.1, 0], size: .8 })); }
+      each('auto', 13, dt, () => { gv.set(.8, .2, .55).transformDirection(n.root.matrixWorld).multiplyScalar(.9); fx.burst('smoke', 1, w(9.5, .45, -5.1), { color: '#77716b', size: .55, life: 2, spread: .25, radius: .06, vel: gv.toArray() }); }); }
+  }
+  // one spark leads the way from place to place, and the place builds where it lands
+  const go = ready && moving && sa !== sb && f > .04 && f < .93;
+  if (go) { const back = leg ? false : vp < 0, to = back ? sa : sb, g = back ? 1 - f : f, dir = gq.set(to.x - v.x, 0, to.z - v.z), L = dir.length(); if (L > 1) dir.divideScalar(L); const ease = 1 - g, k = d * .115 * Math.sin(Math.PI * Math.min(1, g * 1.05)) ** .6, a = time * 2.6; gp.set(v.x, v.y, v.z).addScaledVector(dir, Math.min(L, k * 1.5)); gp.x += Math.cos(a) * k * .5; gp.z += Math.sin(a) * k * .5; gp.y += k * (.55 + .35 * Math.sin(a * .7)) + (to.pad ? 1 : 0); const s = (d / 40) ** .82; if (guideOn) { gv.copy(gp).sub(fx.gp).divideScalar(Math.max(dt, .008)).multiplyScalar(.22).clampLength(0, 9 * s); const m = 3; for (let i = 0; i < m; i++) { nv.copy(fx.gp).lerp(gp, (i + .5) / m); fx.burst('spark', 5, nv, { color: '#ffb04a', size: s * 1.5, life: 1.0, spread: 1.1 * s, radius: .07 * s, vel: gv.toArray() }); } } fx.gp = (fx.gp ?? new T.Vector3()).copy(gp); guideOn = true; }
+  else if (guideOn) { guideOn = false; if (ready && !moving || f >= .93 || f <= .07) { const to = f > .5 ? sb : sa; if (to.pad && performance.now() - guideAt > 1500) { guideAt = performance.now(); gp.set(to.x, to.y + 1.3, to.z); fx.burst('spark', 320, gp, { color: '#ffb04a', life: 1.5, spread: 11, radius: .5, vel: [0, 5, 0] }); fx.shock(gp); } } }
+  // the last stop is a night sky: every place in the report sends up its own rocket
+  if (n.kind === 'none' && n.recap && wide > .6 && still > .25 && ready) { burstAt -= dt; if (burstAt < 0) { burstAt = .2 + Math.random() * .36; const L = S.stops.filter(q => q.pad), i = Math.random() * L.length | 0, q = L[i], z = 3.6; fx.burst('rocket', 1, gp.set(q.x, q.y + 2, q.z), { color: HUE[i % HUE.length], size: z * (.75 + Math.random() * .5), life: 4, spread: 2.5, vel: [0, 13.2 * z, 0] }); } }
+  if (n !== lastPad) { lastPad = n; fx.letters(n.word ?? null); }
+}
 // ---------- the loop
-let locked = false, last = performance.now(), time = 40, slow = 0, frames = 0; const tv = new T.Vector3(), pv = new T.Vector3();
+let near1 = null, lastPad = null, locked = false, last = performance.now(), time = 40, slow = 0, frames = 0; const tv = new T.Vector3(), pv = new T.Vector3();
 function frame(dt) {
   time += dt * (calm ? .15 : 1); U.time.value = time; travel(dt); if (ready || calm) intro = Math.min(1, intro + dt / 3.4); const P = pose(), sa = S.stops[P.a], sb = S.stops[P.b], f = P.f, s = f < .5 ? sa : sb, moving = !!leg || Math.min(f, 1 - f) > .012 || Math.abs(vp) > .03; still = moving ? 0 : still + dt; words(P);
   if (Math.abs(bandTo - band) > .3) { band += (bandTo - band) * (1 - Math.exp(-dt * 5)); cam.setViewOffset(innerWidth, innerHeight, 0, band * .5, innerWidth, innerHeight); }
@@ -193,7 +221,7 @@ function frame(dt) {
   const L = S.sun, r = clamp(d * .56, 17, 215); L.color.copy(hour.sun); L.intensity = hour.si; L.target.position.copy(tv); L.position.copy(tv).addScaledVector(dir, 320); const c = L.shadow.camera; if (Math.abs(c.right - r) > r * .02) { c.left = c.bottom = -r; c.right = c.top = r; c.near = 20; c.far = 700; c.updateProjectionMatrix(); }
   U.focus.value.set(v.x, v.y, v.z); U.border.value = lerp(.25, 1, clamp((d - 60) / 150)); G.uTm.value = time; G.uWet.value = hour.wet * (1 - wide); G.uRain.value = hour.rain * (1 - wide);
   // the lamps belong to whichever stop we are nearest
-  const near1 = f < .48 ? sa : sb, on = (f < .48 ? 1 - ss(clamp(f / .42)) : ss(clamp((f - .52) / .4))) * (near1.pad ? 1 : 0), V = post.volm.uniforms, lit = lerp(.06, 1, clamp(hour.night * 1.15));
+  near1 = f < .48 ? sa : sb; const on = (f < .48 ? 1 - ss(clamp(f / .42)) : ss(clamp((f - .52) / .4))) * (near1.pad ? 1 : 0), V = post.volm.uniforms, lit = lerp(.06, 1, clamp(hour.night * 1.15));
   S.lamps.forEach((l, i) => { const q = near1.lights?.[i], fl = q ? 1 + .05 * Math.sin(time * 11 + i * 9) * Math.sin(time * 3.1 + i) : 0; if (q) { l.position.set(q[0], q[1], q[2]).applyMatrix4(near1.root.matrixWorld); l.color.set(q[3]); } l.intensity = q ? 95 * q[4] * on * lit * fl : 0; V.pt.value[i].set(l.position.x, l.position.y, l.position.z, 1.1); V.pc.value[i].set(l.color.r, l.color.g, l.color.b).multiplyScalar(q ? 9 * q[4] * on * lit * fl : 0); });
   for (let i = S.lamps.length; i < MAXP; i++) V.pc.value[i].set(0, 0, 0);
   if (near1.pad) { S.spot.position.set(-13, 16, -1).applyMatrix4(near1.root.matrixWorld); S.spot.target.position.set(1.5, 0, 2.5).applyMatrix4(near1.root.matrixWorld); S.spot.target.updateMatrixWorld(); } S.spot.intensity = 520 * on * lit;
@@ -201,8 +229,9 @@ function frame(dt) {
   V.sunD.value.copy(dir); V.sunC.value.set(hour.sun.r, hour.sun.g, hour.sun.b).multiplyScalar(hour.si * .17); V.amb.value.set(hour.hor.r + fl * .5, hour.hor.g + fl * .6, hour.hor.b + fl * .8).multiplyScalar(.5); V.tW.value = wxTex; air.ctl.wv.value.set(hour.wx * 16, -27, hour.wz * 16); air.ctl.wo.value.addScaledVector(air.ctl.wv.value, dt); air.ctl.wd.value.addScaledVector(nv.set(hour.wx, 0, hour.wz), dt * 5); for (const q of ['wo', 'wd']) { const o = air.ctl[q].value; o.set(o.x % 40, o.y % 22, o.z % 40); } V.den.value = lerp(hour.fog, .00035, wide); V.H.value = lerp(hour.H, 9, wide); V.y0.value = near1.pad && wide < .5 ? near1.y : 0; V.far.value = lerp(190, 1400, wide); V.cloud.value = wide; V.flash.value = calm ? 0 : wide * Math.max(0, Math.sin(time * 1.9) * Math.sin(time * 7.3) * Math.sin(time * .61) - .5) * 2;
   V.plume.value[0].set(0, 0, 0, 0); if (near1.steam && on > .1) { nv.set(...near1.steam).applyMatrix4(near1.root.matrixWorld); V.plume.value[0].set(nv.x, nv.y, nv.z, .55 * on); }
   const ap = s.pad ? d * .34 * (1 - Math.sin(Math.PI * f)) * (1 - wide) + .01 : .01; air.ctl.org.value.copy(tv).lerp(cam.position, .38); air.ctl.foc.value = d * .88; air.ctl.ap.value = ap; air.dust.value = hour.dust * (1 - wide); air.rain.value = calm ? 0 : hour.rain * (1 - wide);
+  if (!calm && fx.on) { const wet = near1.pad && wide < .35; alive(dt, sa, sb, f, d, v, wide, moving); fx.step(dt, { cam, d, time, ground: wet ? near1.y + (near1.water ? .05 : .13) : -1e5, centre: near1, rain: wet ? hour.rain : 0, wind: [hour.wx * 1.4, 0, hour.wz * 1.4], wet }); }
   S.life.update(time); S.sky.dome.position.copy(cam.position); signs(s, dt, d);
-  post.render(S.scene, cam, { focus: s.pad ? d * .88 : d, ap, exp: hour.exp, ao: clamp(d * .035, 1.1, 8), time, sun: S.sun, spot: S.spot, scl: lerp(1, 9, wide), lensRain: hour.lens * (1 - wide), veil: calm ? 0 : v.veil, zoom: Math.log(d), haze: hour, sat: lerp(.94, 1.22, hour.day) }, air.scene);
+  post.render(S.scene, cam, { focus: s.pad ? d * .88 : d, ap, exp: hour.exp, ao: clamp(d * .035, 1.1, 8), time, sun: S.sun, spot: S.spot, scl: lerp(1, 9, wide), lensRain: hour.lens * (1 - wide), veil: calm ? 0 : v.veil, zoom: Math.log(d), haze: hour, sat: lerp(.94, 1.22, hour.day) }, air.scene, fx.on && !calm ? fx.scene : null);
   if (mouse && !ptr.size && frames % 6 === 0) tip(); frames++;
 }
 let even = .016; function loop(t) { requestAnimationFrame(loop); const raw = (t - last) / 1000; last = t; if (!S || document.hidden || window.__map.still) return; even += (clamp(raw, 0, .05) - even) * .35; frame(even); if (raw > .030 && raw < .5) slow++; else slow = Math.max(0, slow - .5); if (!locked && slow > (still > .5 ? 30 : 90) && ratio > .75) { ratio = Math.max(.75, ratio - .25); slow = 0; size(); } }
@@ -217,6 +246,6 @@ $('#kinds').replaceChildren(...KIND.map(([k, t]) => { const b = document.createE
 $('#tod').oninput = e => { SKY.min = +e.target.value; chip(); }; $('#back').onclick = () => { SKY.min = SKY.kind = null; $('#tod').blur(); chip(); $('#now').focus(); };
 const sheet = on => { $('#sky').hidden = !on; $('#now').setAttribute('aria-expanded', on); if (on) chip(); }; $('#now').onclick = () => sheet($('#sky').hidden); addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sky').hidden) { sheet(false); $('#now').focus(); } }); el.addEventListener('pointerdown', () => sheet(false)); setInterval(chip, 20000);
 
-window.__map = { lost: () => gl.getContext().isContextLost(), get pos() { return pos; }, get tp() { return tp; }, put(x) { leg = null; pos = tp = x; rest = Math.round(x); vp = 0; held = true; }, let() { held = false; }, set intro(x) { intro = x; ready = true; }, get cap() { return capNow; }, SKY, chip, get seen() { return seen; }, get hour() { return hour; }, cam, sharp(r) { locked = true; ratio = r; size(); }, post, jump, frame, get S() { return S; }, info: () => gl.info.render, mem: () => gl.info.memory, want };
+window.__map = { lost: () => gl.getContext().isContextLost(), get pos() { return pos; }, get tp() { return tp; }, put(x) { leg = null; pos = tp = x; rest = Math.round(x); vp = 0; held = true; }, let() { held = false; }, set intro(x) { intro = x; ready = true; }, get cap() { return capNow; }, SKY, chip, get seen() { return seen; }, get hour() { return hour; }, fx, get near() { return near1; }, cam, sharp(r) { locked = true; ratio = r; size(); }, post, jump, frame, get S() { return S; }, info: () => gl.info.render, mem: () => gl.info.memory, want };
 fetch('playbook.json').then(r => r.json()).then(boot).catch(e => { console.error(e); if (window.mapAgain && !S && (!e?.message || /fetch|network|load|decode|JSON/i.test(e.message))) { mapAgain(); return; } $('#pct').textContent = 'The map could not load. Reload the page to try again.'; });
 requestAnimationFrame(loop);

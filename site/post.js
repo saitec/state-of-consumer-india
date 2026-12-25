@@ -76,7 +76,7 @@ float g=texture2D(tNo,gl_FragCoord.xy/512.+vec2(h1(vec2(fr,1.)),h1(vec2(fr,2.)))
   into(f) { this.r.setRenderTarget(this.main); const p = f(); this.r.setRenderTarget(null); return p; }
   warm() { for (const m of [this.aom, this.volm, this.cmp, this.taa, this.dof, this.down, this.upm, this.fin]) { const s = new T.Scene(), q = new T.Mesh(this.q.geometry, m); q.frustumCulled = false; s.add(q); if (m === this.fin) this.r.compile(s, this.cam); else this.into(() => this.r.compile(s, this.cam)); } }
   pass(mat, to) { this.q.material = mat; this.r.setRenderTarget(to); this.r.render(this.sc, this.cam); }
-  render(scene, cam, o, air) {
+  render(scene, cam, o, air, fx) {
     const r = this.r, G = this.G, P = cam.projectionMatrix.elements, w = this.w, h = this.h2; this.n = (this.n + 1) % 4096; const clean = new T.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
     P[8] += (halton(this.n % 8 + 1, 2) - .5) * 2 / w; P[9] += (halton(this.n % 8 + 1, 3) - .5) * 2 / h; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
     r.setRenderTarget(this.main); r.render(scene, cam);
@@ -86,7 +86,7 @@ float g=texture2D(tNo,gl_FragCoord.xy/512.+vec2(h1(vec2(fr,1.)),h1(vec2(fr,2.)))
     const C = this.cmp.uniforms; C.t.value = this.main.texture; C.ao.value = this.ao.texture; C.vol.value = this.vol.texture; C.VP.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); C.Vw.value.copy(cam.matrixWorldInverse); C.apx.value.set(2 / w, 2 / h); C.scl.value = o.scl; C.foc.value = o.focus; this.pass(this.cmp, this.comp);
     const X = this.taa.uniforms, [now, was] = this.n & 1 ? this.h : [this.h[1], this.h[0]]; X.t.value = this.comp.texture; X.hs.value = was.texture; X.pVP.value.copy(this.prev ?? clean); X.keep.value = this.fresh ? 0 : 1; this.fresh = false; this.pass(this.taa, now); this.prev = clean;
     const D = this.dof.uniforms; D.t.value = now.texture; D.foc.value = o.focus; D.ap.value = o.ap; this.pass(this.dof, this.lens);
-    if (air) { const ac = r.autoClear; r.autoClear = false; r.setRenderTarget(this.lens); r.render(air, cam); r.autoClear = ac; }
+    if (air) { const ac = r.autoClear; r.autoClear = false; r.setRenderTarget(this.lens); r.render(air, cam); if (fx) r.render(fx, cam); r.autoClear = ac; }
     let src = this.lens; this.b.forEach((b, i) => { const u = this.down.uniforms; u.t.value = src.texture; u.sp.value.set(1 / src.width, 1 / src.height); u.th.value = i ? 0 : 1; this.pass(this.down, b); src = b; });
     for (let i = 4; i >= 0; i--) { const u = this.upm.uniforms; u.t.value = src.texture; u.s.value = this.b[i].texture; u.sp.value.set(1 / src.width, 1 / src.height); this.pass(this.upm, this.up[i]); src = this.up[i]; }
     const F = this.fin.uniforms; F.t.value = this.lens.texture; F.bl.value = src.texture; F.bs.value = this.b[2].texture; F.ex.value = o.exp; F.wetL.value = o.lensRain; F.asp.value = w / h; F.sat.value = o.sat ?? .92; F.veil.value = o.veil ?? 0; F.zoom.value = o.zoom ?? 0; if (o.haze) { const a = o.haze.hor, b = o.haze.sun, k = o.haze.si * .09; F.vA.value.set(a.r, a.g, a.b).multiplyScalar(.8); F.vB.value.set(a.r * 1.3 + b.r * k, a.g * 1.3 + b.g * k, a.b * 1.3 + b.b * k); } this.pass(this.fin, null);

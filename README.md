@@ -138,6 +138,8 @@ Open the map at noon and India is in sunlight. Open it at 3 am and you get city 
 
 Then there's weather. The map carries a forecast for every city it visits, and checks for a fresher one when it opens. If it's raining in Kochi, it rains in Kochi. The ground gets wet, lamps start to reflect, drops land on the lens.
 
+The newest layer is everything small that moves. A spark flies ahead of you to the next city. Coins throw gold when they land. Raindrops splash where they hit. Petals float on the river in Varanasi, and the last stop sets off fireworks over the cities you just visited. Drag your cursor across a big number and it melts a little. The ideas come from Ethan Chiu's write-up of The Spark on Codrops, rebuilt for this map.
+
 Don't like today's sky? Click the clock in the corner and pick your own. Here's Mumbai at 4 pm going through all six.
 
 ![Mumbai in six kinds of weather](media/weather.gif)
@@ -279,6 +281,7 @@ site/
   props.js        streets, skylines, signs
   surface.js      wear, wet ground, dust
   post.js         fog, focus, rain on the lens
+  spark.js        sparks, smoke, petals, fireworks, splashes, and the cursor's heat
 build/            tools that make the data, take the pictures and run the checks
 media/            the pictures on this page
 ```
