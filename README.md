@@ -305,3 +305,5 @@ When the page opens it asks Open-Meteo for current weather, sending only the coo
 More to watch: [the opening](media/opening.mp4) and [the flight](media/flight.mp4) as video.
 
 Made by [Saitec](https://github.com/saitec).
+
+**Guides:** [How to change something](CONTRIBUTING.md) · [notes for agents](AGENTS.md) · [whose work we use](THIRD-PARTY.md)
