@@ -6,7 +6,7 @@
 
 ### [Open the map](https://state-of-consumer-india-saitec.sai.simple-host.app/)
 
-Backup link: [the same map on GitHub Pages](https://saitec.github.io/state-of-consumer-india/)
+**Hosted version:** https://saitec.github.io/state-of-consumer-india/ · **Cloud artifact version:** https://claude.ai/artifact/9gHeCjVQMAzCpqm4Mu5uTq
 
 ```text
 
